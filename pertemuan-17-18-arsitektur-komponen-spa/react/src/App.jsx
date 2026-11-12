@@ -9,6 +9,9 @@ import PageHeader from "./components/PageHeader";
 import SearchBar from "./components/SearchBar";
 import MahasiswaList from "./components/MahasiswaList";
 import Tentang from "./components/Tentang";
+import Profil from "./components/Profil";
+import Footer from "./components/Footer";
+
 
 const DATA_MAHASISWA = [
   { id: 1, nama: "Andi", nim: "2024001" },
@@ -21,11 +24,17 @@ function DaftarMahasiswaPage() {
 
   // TODO: hitung mahasiswaTersaring - filter DATA_MAHASISWA berdasarkan
   // apakah m.nama.toLowerCase() mengandung keyword.toLowerCase()
+  const [keyword, setKeyword] = useState("");
+  
+  const mahasiswaTersaring = DATA_MAHASISWA.filter((m)=>{
+   return m.nama.toLowerCase().includes(keyword.toLowerCase())
+  })
+  
 
   return (
     <>
-      {/* TODO: render <SearchBar keyword={keyword} onSearch={setKeyword} /> */}
-      {/* TODO: render <MahasiswaList mahasiswa={mahasiswaTersaring} /> */}
+      {<SearchBar keyword={keyword} onSearch={setKeyword} />}
+      {<MahasiswaList mahasiswa={mahasiswaTersaring} /> }
     </>
   );
 }
@@ -37,7 +46,9 @@ function App() {
       <Routes>
         <Route path="/" element={<DaftarMahasiswaPage />} />
         <Route path="/tentang" element={<Tentang />} />
+        <Route path="/profile" element={<Profil/>}/>
       </Routes>
+      <Footer/>
     </div>
   );
 }
