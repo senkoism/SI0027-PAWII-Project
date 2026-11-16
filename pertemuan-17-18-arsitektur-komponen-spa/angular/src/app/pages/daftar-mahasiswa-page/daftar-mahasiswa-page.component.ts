@@ -5,6 +5,7 @@ import { Component } from '@angular/core';
 import { SearchBarComponent } from '../../components/search-bar/search-bar.component';
 import { MahasiswaListComponent } from '../../components/mahasiswa-list/mahasiswa-list.component';
 import { Mahasiswa } from '../../mahasiswa.model';
+import { environment } from '../../../environtments/environtments.development';
 
 const DATA_MAHASISWA: Mahasiswa[] = [
   { id: 1, nama: 'Andi', nim: '2024001' },
@@ -24,6 +25,13 @@ export class DaftarMahasiswaPageComponent {
   // TODO: buat getter mahasiswaTersaring() yang mengembalikan Mahasiswa[]
   // dengan memfilter DATA_MAHASISWA berdasarkan apakah
   // m.nama.toLowerCase() mengandung this.keyword.toLowerCase()
+  apiBaseUrl = environment.apiBaseUrl;
+
+  get MahasiswaTersaring(): Mahasiswa[] {
+    return DATA_MAHASISWA.filter((m) =>
+      m.nama.toLowerCase().includes(this.keyword.toLowerCase())
+    );
+  }
 
   onSearch(keyword: string) {
     this.keyword = keyword;
