@@ -4,8 +4,8 @@
 function MahasiswaCard({ nama, nim }) {
   return (
     <div className="card">
-      <h3>{bane}</h3>
-      <p>NIM : {nim}</p>
+      <h3>{nama}</h3>
+      <p>{nim}</p>
     </div>
   );
 }
