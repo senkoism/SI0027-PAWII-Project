@@ -5,6 +5,7 @@ import { Component } from '@angular/core';
 import { SearchBarComponent } from '../../components/search-bar/search-bar.component';
 import { MahasiswaListComponent } from '../../components/mahasiswa-list/mahasiswa-list.component';
 import { Mahasiswa } from '../../mahasiswa.model';
+import { environment } from '../../../environtments/environtments.development';
 
 const DATA_MAHASISWA: Mahasiswa[] = [
   { id: 1, nama: 'Andi', nim: '2024001' },

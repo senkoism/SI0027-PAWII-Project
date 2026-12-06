@@ -11,6 +11,10 @@ import SearchBar from "./components/SearchBar";
 import MahasiswaList from "./components/MahasiswaList";
 import Tentang from "./components/Tentang";
 
+
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
+const DEVELOPER_NAME = import.meta.env.VITE_DEVELOPER_NAME;
+const DEVELOPER_EMAIL = import.meta.env.VITE_DEVELOPER_EMAIL;
 // TODO: baca environment variable VITE_API_BASE_URL lewat import.meta.env.VITE_API_BASE_URL
 // const API_BASE_URL = ...
 
@@ -31,7 +35,7 @@ function DaftarMahasiswaPage() {
     <>
       <SearchBar keyword={keyword} onSearch={setKeyword} />
       <MahasiswaList mahasiswa={mahasiswaTersaring} />
-      {/* TODO: tampilkan <footer className="env-footer">Terhubung ke: {API_BASE_URL}</footer> */}
+      {<footer className="env-footer">Terhubung ke: {API_BASE_URL} - DEV: {DEVELOPER_NAME} {DEVELOPER_EMAIL}</footer>}
     </>
   );
 }
