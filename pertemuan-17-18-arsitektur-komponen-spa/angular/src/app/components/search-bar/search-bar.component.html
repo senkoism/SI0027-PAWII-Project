@@ -1,7 +1,2 @@
-<!-- TODO: tambahkan binding [value]="keyword" pada <input> di bawah agar terkontrol -->
-<input
-  class="search-bar"
-  type="text"
-  placeholder="Cari nama mahasiswa..."
-  (input)="onInput($event)"
-/>
+<input class="search-bar" type="text" placeholder="Cari nama mahasiswa..." [value]="keyword"
+  (input)="onInput($event)" />

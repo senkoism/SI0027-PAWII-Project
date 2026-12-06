@@ -12,10 +12,13 @@ function LoginForm({ onLoginBerhasil }) {
   async function handleSubmit(e) {
     e.preventDefault();
     setError("");
-    // TODO: panggil api.post('/auth/login', { username, password }) di dalam try/catch
-    // TODO: jika berhasil, simpan token dengan localStorage.setItem('token', res.data.token)
-    // TODO: panggil onLoginBerhasil()
-    // TODO: jika gagal (catch), setError('Username/password salah')
+    try {
+      const res = await api.post("/auth/login", { username, password });
+      localStorage.setItem("token", res.data.token);
+      onLoginBerhasil();
+    } catch {
+      setError("Username/password salah");
+    }
   }
 
   return (
