@@ -9,12 +9,110 @@ import "./App.css";
 import api from "./api/axiosInstance";
 import PageHeader from "./components/PageHeader";
 import SearchBar from "./components/SearchBar";
+import ProdiForm from "./components/ProdiForm";
+import ProdiList from "./components/ProdiList";
 import MahasiswaForm from "./components/MahasiswaForm";
 import MahasiswaList from "./components/MahasiswaList";
 import LoginForm from "./components/LoginForm";
 import Tentang from "./components/Tentang";
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
+
+function DaftarProdiPage() {
+  const [prodi, setProdi] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [keyword, setKeyword] = useState("");
+  const [isLoggedIn, setIsLoggedIn] = useState(!!localStorage.getItem("token"));
+  const [editingProdi, setEditingProdi] = useState(null);
+
+  useEffect(() => {
+    api.get("/prodi")
+      .then((res) => setProdi(Array.isArray(res.data) ? res.data : res.data?.data ?? []))
+      .catch(() => setError("Gagal memuat data prodi"))
+      .finally(() => setLoading(false));
+  }, []);
+
+  async function handleTambah(prodiBaru) {
+    try {
+      const res = await api.post("/prodi", prodiBaru);
+      setProdi((prev) => [...prev, res.data]);
+    } catch {
+      alert("Gagal menambah data (pastikan Anda sudah login)");
+    }
+  }
+
+  async function handleUpdate(id, dataTerbaru) {
+    try {
+      const res = await api.put(`/prodi/${id}`, dataTerbaru);
+      setProdi((prev) =>
+        prev.map((p) => (p._id === id ? res.data : p))
+      );
+      setEditingProdi(null);
+    } catch {
+      alert("Gagal memperbarui data (pastikan Anda sudah login)");
+    }
+  }
+
+  async function handleHapus(id) {
+    if (!window.confirm("Yakin ingin menghapus data prodi ini?")) return;
+
+    try {
+      await api.delete(`/prodi/${id}`);
+      setProdi((prev) => prev.filter((p) => p._id !== id));
+      if (editingProdi?._id === id) {
+        setEditingProdi(null);
+      }
+    } catch {
+      alert("Gagal menghapus data (pastikan Anda sudah login)");
+    }
+  }
+
+  function handleLogout() {
+    localStorage.removeItem("token");
+    setIsLoggedIn(false);
+    setEditingProdi(null);
+  }
+
+  const prodiTersaring = prodi.filter((p) =>
+    (p?.nama ?? "").toLowerCase().includes(keyword.toLowerCase())
+  );
+
+  return (
+    <>
+      {isLoggedIn ? (
+        <>
+          <ProdiForm
+            onTambah={handleTambah}
+            editingData={editingProdi}
+            onUpdate={handleUpdate}
+            onBatalEdit={() => setEditingProdi(null)}
+          />
+          <button className="logout-button" onClick={handleLogout}>
+            Logout
+          </button>
+        </>
+      ) : (
+        <LoginForm onLoginBerhasil={() => setIsLoggedIn(true)} />
+      )}
+
+      <SearchBar keyword={keyword} onSearch={setKeyword} />
+
+      {loading && <p>Memuat...</p>}
+      {error && <p className="error">{error}</p>}
+      {!loading && !error && (
+        <ProdiList
+          prodi={prodiTersaring}
+          isLoggedIn={isLoggedIn}
+          onEdit={setEditingProdi}
+          onHapus={handleHapus}
+        />
+      )}
+
+      <footer className="env-footer">Terhubung ke: {API_BASE_URL}</footer>
+    </>
+  );
+}
 
 function DaftarMahasiswaPage() {
   const [mahasiswa, setMahasiswa] = useState([]);
@@ -119,6 +217,7 @@ function App() {
       <Routes>
         <Route path="/" element={<DaftarMahasiswaPage />} />
         <Route path="/tentang" element={<Tentang />} />
+        <Route path="/prodi" element={<DaftarProdiPage />} />
       </Routes>
     </div>
   );
