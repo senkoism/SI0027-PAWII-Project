@@ -35,6 +35,7 @@ exports.getById = async (req, res) => {
 
 exports.create = async (req, res) => {
   const mahasiswa = await Mahasiswa.create(req.body);
+  await mahasiswa.populate("prodiId");
   res.status(201).json(mahasiswa);
 };
 
@@ -42,7 +43,7 @@ exports.update = async (req, res) => {
   const data = await Mahasiswa.findByIdAndUpdate(req.params.id, req.body, {
     new: true,
     runValidators: true,
-  });
+  }).populate("prodiId");
   if (!data) throw { status: 404, message: "Tidak ditemukan" };
   res.json(data);
 };

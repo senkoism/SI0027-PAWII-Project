@@ -18,6 +18,15 @@ import Tentang from "./components/Tentang";
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
+function handleApiError(err, fallback, onUnauthorized) {
+  if (err?.response?.status === 401) {
+    localStorage.removeItem("token");
+    onUnauthorized();
+  }
+  const msg = err?.response?.data?.message || err?.message;
+  alert(msg ? `${fallback}: ${msg}` : fallback);
+}
+
 function DaftarProdiPage() {
   const [prodi, setProdi] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -37,8 +46,8 @@ function DaftarProdiPage() {
     try {
       const res = await api.post("/prodi", prodiBaru);
       setProdi((prev) => [...prev, res.data]);
-    } catch {
-      alert("Gagal menambah data (pastikan Anda sudah login)");
+    } catch (err) {
+      handleApiError(err, "Gagal menambah data prodi", () => setIsLoggedIn(false));
     }
   }
 
@@ -49,8 +58,8 @@ function DaftarProdiPage() {
         prev.map((p) => (p._id === id ? res.data : p))
       );
       setEditingProdi(null);
-    } catch {
-      alert("Gagal memperbarui data (pastikan Anda sudah login)");
+    } catch (err) {
+      handleApiError(err, "Gagal memperbarui data prodi", () => setIsLoggedIn(false));
     }
   }
 
@@ -63,8 +72,8 @@ function DaftarProdiPage() {
       if (editingProdi?._id === id) {
         setEditingProdi(null);
       }
-    } catch {
-      alert("Gagal menghapus data (pastikan Anda sudah login)");
+    } catch (err) {
+      handleApiError(err, "Gagal menghapus data prodi", () => setIsLoggedIn(false));
     }
   }
 
@@ -116,6 +125,7 @@ function DaftarProdiPage() {
 
 function DaftarMahasiswaPage() {
   const [mahasiswa, setMahasiswa] = useState([]);
+  const [prodiList, setProdiList] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [keyword, setKeyword] = useState("");
@@ -123,8 +133,17 @@ function DaftarMahasiswaPage() {
   const [editingMahasiswa, setEditingMahasiswa] = useState(null);
 
   useEffect(() => {
-    api.get("/mahasiswa")
-      .then((res) => setMahasiswa(res.data.data))
+    Promise.all([
+      api.get("/mahasiswa"),
+      api.get("/prodi").catch(() => ({ data: [] })),
+    ])
+      .then(([mhsRes, prodiRes]) => {
+        setMahasiswa(mhsRes.data.data);
+        const list = Array.isArray(prodiRes.data)
+          ? prodiRes.data
+          : prodiRes.data?.data ?? [];
+        setProdiList(list);
+      })
       .catch(() => setError("Gagal memuat data mahasiswa"))
       .finally(() => setLoading(false));
   }, []);
@@ -133,8 +152,8 @@ function DaftarMahasiswaPage() {
     try {
       const res = await api.post("/mahasiswa", mahasiswaBaru);
       setMahasiswa((prev) => [...prev, res.data]);
-    } catch {
-      alert("Gagal menambah data (pastikan Anda sudah login)");
+    } catch (err) {
+      handleApiError(err, "Gagal menambah data", () => setIsLoggedIn(false));
     }
   }
 
@@ -145,8 +164,8 @@ function DaftarMahasiswaPage() {
         prev.map((m) => (m._id === id ? res.data : m))
       );
       setEditingMahasiswa(null);
-    } catch {
-      alert("Gagal memperbarui data (pastikan Anda sudah login)");
+    } catch (err) {
+      handleApiError(err, "Gagal memperbarui data", () => setIsLoggedIn(false));
     }
   }
 
@@ -159,8 +178,8 @@ function DaftarMahasiswaPage() {
       if (editingMahasiswa?._id === id) {
         setEditingMahasiswa(null);
       }
-    } catch {
-      alert("Gagal menghapus data (pastikan Anda sudah login)");
+    } catch (err) {
+      handleApiError(err, "Gagal menghapus data", () => setIsLoggedIn(false));
     }
   }
 
@@ -183,6 +202,7 @@ function DaftarMahasiswaPage() {
             editingData={editingMahasiswa}
             onUpdate={handleUpdate}
             onBatalEdit={() => setEditingMahasiswa(null)}
+            prodiList={prodiList}
           />
           <button className="logout-button" onClick={handleLogout}>
             Logout

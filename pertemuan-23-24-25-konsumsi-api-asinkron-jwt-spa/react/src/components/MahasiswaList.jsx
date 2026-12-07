@@ -15,6 +15,7 @@ function MahasiswaList({ mahasiswa, isLoggedIn, onEdit, onHapus }) {
           key={m._id}
           nama={m.nama}
           nim={m.nim}
+          prodi={m.prodiId}
           showActions={isLoggedIn}
           onEdit={() => onEdit(m)}
           onHapus={() => onHapus(m._id)}

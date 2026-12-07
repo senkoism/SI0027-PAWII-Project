@@ -10,8 +10,8 @@ function validate(form) {
   return errors;
 }
 
-function MahasiswaForm({ onTambah, editingData, onUpdate, onBatalEdit }) {
-  const [form, setForm] = useState({ nama: "", nim: "" });
+function MahasiswaForm({ onTambah, editingData, onUpdate, onBatalEdit, prodiList = [] }) {
+  const [form, setForm] = useState({ nama: "", nim: "", prodiId: "" });
   const [errors, setErrors] = useState({});
   const [touched, setTouched] = useState({});
 
@@ -19,12 +19,17 @@ function MahasiswaForm({ onTambah, editingData, onUpdate, onBatalEdit }) {
 
   useEffect(() => {
     if (editingData) {
+      const prodiId =
+        typeof editingData.prodiId === "object" && editingData.prodiId !== null
+          ? editingData.prodiId._id ?? ""
+          : editingData.prodiId ?? "";
       setForm({
         nama: editingData.nama ?? "",
         nim: editingData.nim ?? "",
+        prodiId,
       });
     } else {
-      setForm({ nama: "", nim: "" });
+      setForm({ nama: "", nim: "", prodiId: "" });
     }
     setTouched({});
     setErrors({});
@@ -48,11 +53,17 @@ function MahasiswaForm({ onTambah, editingData, onUpdate, onBatalEdit }) {
     setTouched({ nama: true, nim: true });
     if (Object.keys(validationErrors).length > 0) return;
 
+    const payload = {
+      nama: form.nama,
+      nim: form.nim,
+      prodiId: form.prodiId || null,
+    };
+
     if (isEditing) {
-      onUpdate(editingData._id, { ...form });
+      onUpdate(editingData._id, payload);
     } else {
-      onTambah({ ...form });
-      setForm({ nama: "", nim: "" });
+      onTambah(payload);
+      setForm({ nama: "", nim: "", prodiId: "" });
       setTouched({});
       setErrors({});
     }
@@ -80,6 +91,17 @@ function MahasiswaForm({ onTambah, editingData, onUpdate, onBatalEdit }) {
           onBlur={handleBlur}
         />
         {touched.nim && errors.nim && <span className="error">{errors.nim}</span>}
+      </div>
+
+      <div className="field">
+        <select name="prodiId" value={form.prodiId} onChange={handleChange}>
+          <option value="">-- Pilih Program Studi --</option>
+          {prodiList.map((p) => (
+            <option key={p._id} value={p._id}>
+              {p.nama} ({p.jenjang || "S1"})
+            </option>
+          ))}
+        </select>
       </div>
 
       <div className="form-actions">
