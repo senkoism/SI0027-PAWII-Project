@@ -3,7 +3,7 @@
 
 import MahasiswaCard from "./MahasiswaCard";
 
-function MahasiswaList({ mahasiswa }) {
+function MahasiswaList({ mahasiswa, isLoggedIn, onEdit, onHapus }) {
   if (mahasiswa.length === 0) {
     return <p className="empty">Tidak ada mahasiswa yang cocok.</p>;
   }
@@ -11,7 +11,14 @@ function MahasiswaList({ mahasiswa }) {
   return (
     <div className="mahasiswa-list">
       {mahasiswa.map((m) => (
-        <MahasiswaCard key={m._id} nama={m.nama} nim={m.nim} />
+        <MahasiswaCard
+          key={m._id}
+          nama={m.nama}
+          nim={m.nim}
+          showActions={isLoggedIn}
+          onEdit={() => onEdit(m)}
+          onHapus={() => onHapus(m._id)}
+        />
       ))}
     </div>
   );

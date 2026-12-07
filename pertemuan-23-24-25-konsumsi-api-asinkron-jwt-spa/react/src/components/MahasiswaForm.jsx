@@ -1,7 +1,7 @@
 // Mini Project - Pertemuan 23-24-25: Controlled form dengan validasi sisi klien (sudah lengkap dari Pertemuan 21-22)
 // onTambah kini memanggil API sungguhan lewat Axios di App.jsx.
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 function validate(form) {
   const errors = {};
@@ -10,10 +10,25 @@ function validate(form) {
   return errors;
 }
 
-function MahasiswaForm({ onTambah }) {
+function MahasiswaForm({ onTambah, editingData, onUpdate, onBatalEdit }) {
   const [form, setForm] = useState({ nama: "", nim: "" });
   const [errors, setErrors] = useState({});
   const [touched, setTouched] = useState({});
+
+  const isEditing = Boolean(editingData);
+
+  useEffect(() => {
+    if (editingData) {
+      setForm({
+        nama: editingData.nama ?? "",
+        nim: editingData.nim ?? "",
+      });
+    } else {
+      setForm({ nama: "", nim: "" });
+    }
+    setTouched({});
+    setErrors({});
+  }, [editingData]);
 
   function handleChange(e) {
     const { name, value } = e.target;
@@ -33,10 +48,14 @@ function MahasiswaForm({ onTambah }) {
     setTouched({ nama: true, nim: true });
     if (Object.keys(validationErrors).length > 0) return;
 
-    onTambah({ ...form });
-    setForm({ nama: "", nim: "" });
-    setTouched({});
-    setErrors({});
+    if (isEditing) {
+      onUpdate(editingData._id, { ...form });
+    } else {
+      onTambah({ ...form });
+      setForm({ nama: "", nim: "" });
+      setTouched({});
+      setErrors({});
+    }
   }
 
   return (
@@ -63,9 +82,16 @@ function MahasiswaForm({ onTambah }) {
         {touched.nim && errors.nim && <span className="error">{errors.nim}</span>}
       </div>
 
-      <button type="submit" disabled={Object.keys(validate(form)).length > 0}>
-        Tambah
-      </button>
+      <div className="form-actions">
+        <button type="submit" disabled={Object.keys(validate(form)).length > 0}>
+          {isEditing ? "Simpan" : "Tambah"}
+        </button>
+        {isEditing && (
+          <button type="button" className="cancel-button" onClick={onBatalEdit}>
+            Batal
+          </button>
+        )}
+      </div>
     </form>
   );
 }

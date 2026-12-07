@@ -22,6 +22,7 @@ function DaftarMahasiswaPage() {
   const [error, setError] = useState(null);
   const [keyword, setKeyword] = useState("");
   const [isLoggedIn, setIsLoggedIn] = useState(!!localStorage.getItem("token"));
+  const [editingMahasiswa, setEditingMahasiswa] = useState(null);
 
   useEffect(() => {
     api.get("/mahasiswa")
@@ -39,9 +40,36 @@ function DaftarMahasiswaPage() {
     }
   }
 
+  async function handleUpdate(id, dataTerbaru) {
+    try {
+      const res = await api.put(`/mahasiswa/${id}`, dataTerbaru);
+      setMahasiswa((prev) =>
+        prev.map((m) => (m._id === id ? res.data : m))
+      );
+      setEditingMahasiswa(null);
+    } catch {
+      alert("Gagal memperbarui data (pastikan Anda sudah login)");
+    }
+  }
+
+  async function handleHapus(id) {
+    if (!window.confirm("Yakin ingin menghapus data mahasiswa ini?")) return;
+
+    try {
+      await api.delete(`/mahasiswa/${id}`);
+      setMahasiswa((prev) => prev.filter((m) => m._id !== id));
+      if (editingMahasiswa?._id === id) {
+        setEditingMahasiswa(null);
+      }
+    } catch {
+      alert("Gagal menghapus data (pastikan Anda sudah login)");
+    }
+  }
+
   function handleLogout() {
     localStorage.removeItem("token");
     setIsLoggedIn(false);
+    setEditingMahasiswa(null);
   }
 
   const mahasiswaTersaring = mahasiswa.filter((m) =>
@@ -52,7 +80,12 @@ function DaftarMahasiswaPage() {
     <>
       {isLoggedIn ? (
         <>
-          <MahasiswaForm onTambah={handleTambah} />
+          <MahasiswaForm
+            onTambah={handleTambah}
+            editingData={editingMahasiswa}
+            onUpdate={handleUpdate}
+            onBatalEdit={() => setEditingMahasiswa(null)}
+          />
           <button className="logout-button" onClick={handleLogout}>
             Logout
           </button>
@@ -65,7 +98,14 @@ function DaftarMahasiswaPage() {
 
       {loading && <p>Memuat...</p>}
       {error && <p className="error">{error}</p>}
-      {!loading && !error && <MahasiswaList mahasiswa={mahasiswaTersaring} />}
+      {!loading && !error && (
+        <MahasiswaList
+          mahasiswa={mahasiswaTersaring}
+          isLoggedIn={isLoggedIn}
+          onEdit={setEditingMahasiswa}
+          onHapus={handleHapus}
+        />
+      )}
 
       <footer className="env-footer">Terhubung ke: {API_BASE_URL}</footer>
     </>
